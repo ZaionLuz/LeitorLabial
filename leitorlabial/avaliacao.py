@@ -117,6 +117,10 @@ def porcento(valor):
     return f"{100 * valor:.1f}%".replace(".", ",")
 
 
+def _margem(acertos, total):
+    return " a ".join(porcento(limite) for limite in margem(acertos, total))
+
+
 def _tabela(cabecalho, linhas):
     escrever = lambda celulas: "| " + " | ".join(map(str, celulas)) + " |"
     return [escrever(cabecalho), "|---" * len(cabecalho) + "|", *map(escrever, linhas)]
@@ -152,12 +156,20 @@ def relatorio(resultados, exemplos, meta_por_sessao, data):
     linhas += ["## Comparação", ""]
     comparacao = []
     for r in resultados:
-        baixo, alto = margem(int(np.trace(r.matriz)), int(r.matriz.sum()))
+        das_palavras = [NOMES.index(p) for p in PALAVRAS]
+        acertos = int(r.matriz[das_palavras, das_palavras].sum())
         comparacao.append(
-            [r.modelo, porcento(r.das_palavras), porcento(r.acuracia), f"{porcento(baixo)} a {porcento(alto)}"]
+            [
+                r.modelo,
+                porcento(r.das_palavras),
+                _margem(acertos, int(r.matriz[das_palavras].sum())),
+                porcento(r.acuracia),
+                _margem(int(np.trace(r.matriz)), int(r.matriz.sum())),
+            ]
         )
     linhas += _tabela(
-        ["modelo", "média das 5 palavras", "acurácia com o “nada”", "margem de 95% da acurácia"], comparacao
+        ["modelo", "média das 5 palavras", "margem de 95%", "acurácia com o “nada”", "margem de 95%"],
+        comparacao,
     )
     linhas += [
         "",
