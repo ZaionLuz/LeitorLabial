@@ -92,7 +92,7 @@ Leva alguns minutos e escreve `saida/viabilidade.md`, com a acurácia, a matriz 
 - As gravações ficam só neste computador, sem nome e sem som.
 - O áudio nunca é usado.
 - Vídeos, dados das pessoas e modelos ficam fora do GitHub, pelo `.gitignore`.
-- O MediaPipe está fixo na versão 0.10.21. As versões novas [enviam dados de uso ao Google](https://github.com/google-ai-edge/mediapipe/issues/6291) e não têm opção para desligar.
+- O MediaPipe está fixo na versão 0.10.21. As versões novas [enviam dados de uso ao Google](https://github.com/google-ai-edge/mediapipe/issues/6291) e não têm opção para desligar. Em 23/12/2026, o detector de rosto rodou por 4 minutos neste projeto, com imagens sem rosto, e não abriu nenhuma conexão de rede.
 
 ## Testes
 
