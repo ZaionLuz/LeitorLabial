@@ -1,0 +1,10 @@
+# O que o projeto usa direto. O requirements.txt é gerado daqui, com todas as versões fixas:
+#   uv pip compile requirements.in -o requirements.txt --python-version 3.12 --python-platform windows --no-header
+
+# 0.10.21: as versões mais novas enviam dados de uso ao Google e não têm opção para desligar
+mediapipe==0.10.21
+# é o pacote de OpenCV que o MediaPipe pede; não instale o opencv-python junto
+opencv-contrib-python==4.11.0.86
+numpy==1.26.4
+pillow==13.0.0
+pytest==9.2.0
