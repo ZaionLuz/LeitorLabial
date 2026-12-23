@@ -45,6 +45,7 @@ CONSENTIMENTO = (
 )
 
 _NOME = re.compile(r"([a-z]+)_(\d{8}-\d{6}-\d{6})\.npz")
+_CODIGO = re.compile(r"P(?!00)[0-9]{2}")
 _DATA_NO_NOME = "%Y%m%d-%H%M%S-%f"
 
 
@@ -76,7 +77,7 @@ def codigo_da_pessoa(numero):
 
 def _pasta_da_pessoa(pasta, pessoa):
     # o código vira caminho, e apagar_pessoa apaga esse caminho: nada além de P01 a P99 passa
-    if not re.fullmatch(r"P(?!00)[0-9]{2}", pessoa):
+    if not _CODIGO.fullmatch(pessoa):
         raise ValueError(f"código de pessoa inválido: {pessoa!r}")
     return Path(pasta) / pessoa
 
@@ -129,10 +130,21 @@ def carregar(caminho):
         )
 
 
+def pessoas(pasta):
+    """Os códigos de quem tem gravações."""
+    pasta = Path(pasta)
+    codigos = [p.name for p in pasta.iterdir() if p.is_dir()] if pasta.exists() else []
+    return sorted(c for c in codigos if _CODIGO.fullmatch(c))
+
+
+def arquivos(pasta, pessoa):
+    return sorted(_pasta_da_pessoa(pasta, pessoa).glob("sessao-*/*.npz"))
+
+
 def _listar(pasta, pessoa):
     """(sessão, palavra, data) de cada gravação, só pelos nomes dos arquivos."""
     palavra_de = {nome: palavra for palavra, nome in CLASSES.items()}
-    for caminho in _pasta_da_pessoa(pasta, pessoa).glob("sessao-*/*.npz"):
+    for caminho in arquivos(pasta, pessoa):
         if (nome := _NOME.fullmatch(caminho.name)) and nome[1] in palavra_de:
             data = datetime.datetime.strptime(nome[2], _DATA_NO_NOME)
             yield int(caminho.parent.name.removeprefix("sessao-")), palavra_de[nome[1]], data
