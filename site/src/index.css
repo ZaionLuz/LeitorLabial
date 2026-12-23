@@ -982,3 +982,19 @@ input[type='number'] {
     background: Highlight;
   }
 }
+
+/* ler palavras */
+.resultado {
+  border: 2px solid currentColor;
+  border-radius: 1rem;
+  padding: 1rem 1.25rem;
+}
+.resultado .palavra {
+  font-size: clamp(2.5rem, 10vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+  margin: 0;
+}
+.acertos {
+  padding-left: 1.25rem;
+}

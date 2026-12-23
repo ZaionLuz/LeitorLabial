@@ -7,9 +7,11 @@ import AoVivo from './camera/AoVivo.tsx'
 import Camera from './camera/Camera.tsx'
 import { useCamera, type Leitura } from './camera/useCamera.ts'
 import Gravacao from './gravacao/Gravacao.tsx'
+import Ler from './ler/Ler.tsx'
 import Sobre from './Sobre.tsx'
 
-type Tela = 'inicio' | 'ver' | 'gravar'
+type Tela = 'inicio' | 'ver' | 'ler' | 'gravar'
+const NOMES = { ver: 'Ver a boca', ler: 'Ler', gravar: 'Gravar' }
 
 const SEM_LEITURA = { avisos: [] as string[], temRosto: false, quadrosPorSegundo: null as number | null }
 const MARCA = pontosDaForma(FORMAS.o)
@@ -107,14 +109,14 @@ export default function App() {
           </nav>
         ) : (
           <nav className="lados" aria-label="Principal">
-            {(['ver', 'gravar'] as const).map((qual) => (
+            {(['ver', 'ler', 'gravar'] as const).map((qual) => (
               <button
                 key={qual}
                 type="button"
                 aria-current={tela === qual ? 'page' : undefined}
                 onClick={() => tela !== qual && irPara(qual)}
               >
-                {qual === 'ver' ? 'Ver a boca' : 'Gravar'}
+                {NOMES[qual]}
               </button>
             ))}
             <button type="button" onClick={() => irPara('inicio')}>
@@ -128,7 +130,7 @@ export default function App() {
       <main id="conteudo" className="pagina" data-tela={tela} ref={principalRef} tabIndex={-1}>
         {tela === 'inicio' ? (
           <>
-            <Abertura aoVer={() => irPara('ver')} aoGravar={() => irPara('gravar')} />
+            <Abertura aoVer={() => irPara('ver')} aoLer={() => irPara('ler')} aoGravar={() => irPara('gravar')} />
             <Sobre />
           </>
         ) : (
@@ -146,6 +148,8 @@ export default function App() {
             </Camera>
             {tela === 'ver' ? (
               <AoVivo ligada={pronta} {...lido} aoLerRef={consumidorRef} />
+            ) : tela === 'ler' ? (
+              <Ler cameraPronta={pronta} aoLigar={ligar} aoLerRef={consumidorRef} faixa={faixa} />
             ) : (
               <Gravacao cameraPronta={pronta} aoLigar={ligar} aoLerRef={consumidorRef} faixa={faixa} />
             )}
@@ -165,8 +169,8 @@ export default function App() {
           <div>
             <h2>O que acontece com a imagem</h2>
             <p>
-              Ela é analisada no navegador e descartada. Só é guardada se você gravar exemplos, e fica neste
-              aparelho até você exportar ou apagar.
+              Ela é analisada no navegador e descartada. Só se guarda algo se você ensinar palavras ou gravar
+              exemplos, e isso fica neste aparelho até você apagar.
             </p>
           </div>
           <div>

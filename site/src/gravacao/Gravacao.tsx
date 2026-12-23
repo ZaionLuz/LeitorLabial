@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useReducer, useRef, useState, type FormEvent, type RefObject } from 'react'
-import { createPortal } from 'react-dom'
+import { useCallback, useEffect, useState, type FormEvent, type RefObject } from 'react'
 import type { Leitura } from '../camera/useCamera.ts'
 import { CONSENTIMENTO, montarGravacao } from './arquivo.ts'
 import * as banco from './banco.ts'
 import Rever from './Rever.tsx'
-import { manterTelaAcesa } from './telaAcesa.ts'
+import { Faixa, useConduzir } from './conduzir.tsx'
 import { Roteiro, sortearOrdem, textos } from './roteiro.ts'
 import { codigoDaPessoa, SESSOES, situacaoDaPessoa, TOTAL_DA_SESSAO, type Ficha } from './sessao.ts'
 
@@ -226,48 +225,13 @@ interface PropsDaSessao extends Props {
 
 function Sessao(props: PropsDaSessao) {
   const { roteiro, pessoa, sessao, cameraPronta, aoLigar, aoLerRef, faixa, aoEncerrar } = props
-  // o roteiro muda por dentro: isto só pede para mostrar de novo
-  const [, mostrar] = useReducer((n: number) => n + 1, 0)
+  const mostrar = useConduzir(roteiro, cameraPronta, aoLerRef)
   const [erro, setErro] = useState<string | null>(null)
   const [revendo, setRevendo] = useState(false)
 
-  useEffect(() => {
-    aoLerRef.current = (leitura) => {
-      const antes = roteiro.fase
-      roteiro.ler(performance.now(), leitura)
-      if (roteiro.fase !== antes) mostrar()
-    }
-    const relogio = setInterval(() => {
-      roteiro.passar(performance.now())
-      mostrar()
-    }, 100)
-    // com a aba escondida, os quadros param de chegar
-    const aoEsconder = () => {
-      if (document.hidden) roteiro.pausar(performance.now())
-    }
-    document.addEventListener('visibilitychange', aoEsconder)
-    return () => {
-      aoLerRef.current = null
-      clearInterval(relogio)
-      document.removeEventListener('visibilitychange', aoEsconder)
-    }
-  }, [roteiro, aoLerRef])
-
-  // a câmera foi desligada ou falhou no meio
-  const estavaPronta = useRef(false)
-  useEffect(() => {
-    if (estavaPronta.current && !cameraPronta) roteiro.pausar(performance.now())
-    estavaPronta.current = cameraPronta
-  }, [cameraPronta, roteiro])
-
-  const agora = performance.now()
-  const { titulo, linha } = textos(roteiro, agora)
+  const { titulo } = textos(roteiro, performance.now())
   const acabou = roteiro.fase === 'fim'
   const pausada = roteiro.fase === 'pausada'
-  useEffect(() => {
-    if (!pausada && !acabou) return manterTelaAcesa()
-  }, [pausada, acabou])
-
   function alternarPausa() {
     if (pausada) {
       if (!cameraPronta) aoLigar()
@@ -279,16 +243,7 @@ function Sessao(props: PropsDaSessao) {
 
   return (
     <section className="painel" aria-labelledby="titulo-sessao">
-      {faixa &&
-        cameraPronta &&
-        createPortal(
-          <div className="pedido" data-fase={roteiro.fase}>
-            <p className="titulo">{titulo}</p>
-            <p>{linha}</p>
-            <progress value={roteiro.progresso(agora)} aria-hidden="true" />
-          </div>,
-          faixa,
-        )}
+      <Faixa roteiro={roteiro} lugar={cameraPronta ? faixa : null} />
       <h1 id="titulo-sessao">
         {acabou ? `Sessão ${sessao} completa` : `Sessão ${sessao}, pessoa ${Number(pessoa.slice(1))}`}
       </h1>

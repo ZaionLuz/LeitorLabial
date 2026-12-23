@@ -85,6 +85,8 @@ interface Guardar {
   /** Grava e devolve o nome dado à gravação. */
   salvar: (item: Item, leituras: Leitura[]) => Promise<string>
   apagar: (nome: string) => Promise<void>
+  /** Um motivo para repetir, ou null se o exemplo serve. */
+  conferir?: (item: Item, leituras: Leitura[]) => string | null
 }
 
 /** Chame `ler` a cada quadro e `passar` a todo momento; os outros campos dizem o que mostrar. */
@@ -173,7 +175,7 @@ export class Roteiro {
   #conferir(agora: number) {
     const leituras = this.#leituras
     this.#leituras = []
-    const motivo = problema(leituras)
+    const motivo = problema(leituras) ?? this.#guardar.conferir?.(this.#fila[0], leituras) ?? null
     if (motivo) {
       this.#ir('recusada', agora, motivo)
       return

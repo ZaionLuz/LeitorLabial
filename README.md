@@ -19,14 +19,14 @@ Ele vai trabalhar com um **conjunto fechado** de palavras e frases. Não é um l
 | 1. Captura | Webcam ao vivo, pontos da boca, normalização e avisos | feita |
 | 2. Gravação | Gravar exemplos de cada palavra | feita, e agora também no site |
 | 3. Viabilidade | Treinar e medir se funciona | código pronto, faltam gravações |
-| 4. Ao vivo | Reconhecer, mostrar o texto e falar | não começou |
+| 4. Ao vivo | Reconhecer, mostrar o texto e falar | no site, experimental |
 | 5. Versão do TCC | 20 frases, calibração e teste com outras pessoas | não começou |
 
-**Ainda não reconhece nenhuma palavra**, e não há nenhum resultado de acurácia.
+**O site lê cinco palavras de forma experimental:** a pessoa ensina cada uma 5 vezes, e o navegador compara o movimento novo com esses exemplos (DTW sobre os pontos dos lábios). A leitura só abre se ele acertar pelo menos 60% deles, deixando um de fora por vez. Ele foi testado só com um rosto desenhado: **não há nenhum resultado de acurácia com pessoas**, e a etapa 3 continua por fazer.
 
 ## As duas partes
 
-- **O site**, em `site/`: mostra a boca ao vivo e grava os exemplos. Feito em React e TypeScript.
+- **O site**, em `site/`: mostra a boca ao vivo, aprende palavras com a própria pessoa e grava os exemplos para o treino. Feito em React e TypeScript.
 - **O treino**, em `leitorlabial/`: importa as gravações, treina e testa os modelos. Feito em Python.
 
 As contas da boca existem nas duas linguagens. O arquivo `fixtures/boca.json` prende uma à outra: se uma mudar sozinha, os testes falham.

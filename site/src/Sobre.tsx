@@ -51,10 +51,10 @@ export default function Sobre() {
       <section className="limites" id="limites" aria-labelledby="titulo-limites">
         <h2 id="titulo-limites">O que ainda falta</h2>
         <div>
-          <h3>Ler as palavras</h3>
+          <h3>Saber quanto ele acerta</h3>
           <p>
-            Primeiro o modelo treina numa sessão de gravação e é testado em outra. O reconhecimento só entra
-            no site se acertar pelo menos 60% das vezes. Esse teste ainda não foi feito.
+            O site aprende cinco palavras com os seus exemplos e só abre a leitura se acertar pelo menos 60%
+            neles. Ainda falta o teste de verdade: com pessoas, e em outra sessão.
           </p>
         </div>
         <div>

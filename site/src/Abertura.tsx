@@ -10,11 +10,12 @@ const ABERTA = pontosDaForma(FORMAS.a)
 
 interface Props {
   aoVer: () => void
+  aoLer: () => void
   aoGravar: () => void
 }
 
 /** A primeira tela: uma boca grande que articula uma palavra, sem som. */
-export default function Abertura({ aoVer, aoGravar }: Props) {
+export default function Abertura({ aoVer, aoLer, aoGravar }: Props) {
   // `vez` faz a mesma palavra recomeçar quando é escolhida de novo
   const [pedido, setPedido] = useState({ palavra: 'obrigado', vez: 0 })
   // quantas sílabas já apareceram na boca
@@ -51,11 +52,14 @@ export default function Abertura({ aoVer, aoGravar }: Props) {
       <h1 id="titulo">Fale sem voz.</h1>
       <div className="convite">
         <p>
-          Para quem perdeu a voz e ainda articula as palavras. A câmera acompanha os seus lábios, e o
-          projeto está aprendendo a ler cinco palavras.
+          Para quem perdeu a voz e ainda articula as palavras. Ensine cinco palavras ao site, e ele
+          tenta lê-las nos seus lábios.
         </p>
         <div className="botoes">
-          <button type="button" className="principal" onClick={aoVer}>
+          <button type="button" className="principal" onClick={aoLer}>
+            Ensinar e ler
+          </button>
+          <button type="button" onClick={aoVer}>
             Ver a minha boca
           </button>
           <button type="button" onClick={aoGravar}>
@@ -63,8 +67,8 @@ export default function Abertura({ aoVer, aoGravar }: Props) {
           </button>
         </div>
         <p className="dica">
-          Ainda não reconhece palavras: isso entra depois de passar no teste. A câmera só liga quando você
-          escolhe, e a imagem não sai do seu aparelho.
+          Experimental: ainda sem teste com pessoas. A câmera só liga quando você escolhe, e a imagem não sai
+          do seu aparelho.
         </p>
       </div>
       <div className="bocona">
