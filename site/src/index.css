@@ -347,7 +347,13 @@ noscript {
     max-width: 26rem;
   }
 
-  .convite > p:last-child {
+  /* "ainda não reconhece palavras" fica junto dos botões: é o que a pessoa precisa saber antes */
+  .convite > .dica {
+    order: 1;
+    margin-bottom: 0.5rem;
+  }
+
+  .convite > p:first-child {
     margin-bottom: 2rem;
   }
 }
@@ -811,6 +817,18 @@ input[type='number'] {
     position: absolute;
     inset: 0.75rem 0.75rem auto;
     max-width: none;
+  }
+
+  /* na gravação o aviso já vem escrito na faixa: aqui fica só para o leitor de tela */
+  .camera[data-fase='pronta']:has(.pedido) .situacao[data-aviso='true'] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .camera[data-fase='pronta']:has(.situacao[data-aviso='true']) {

@@ -226,13 +226,13 @@ export function textos(roteiro: Roteiro, agora: number): { titulo: string; linha
   // "nada" não é para articular: o que a pessoa precisa ler é a instrução
   const titulo = item.palavra === NADA ? item.instrucao : item.palavra
   const linhas: Record<Exclude<FaseDaGravacao, 'fim'>, string> = {
-    esperando: roteiro.avisos.length ? 'Resolva o aviso para continuar' : 'Prepare-se',
+    esperando: roteiro.avisos[0] ?? 'Prepare-se',
     contando: `Comece em ${roteiro.contagem(agora)}`,
     gravando: item.palavra === NADA ? 'Agora: faça isso' : 'Agora: articule sem som',
     salvando: 'Salvando',
     salva: 'Salva. Prepare-se para esta',
     recusada: `Não valeu, vamos repetir. ${roteiro.mensagem}`,
-    pausada: roteiro.mensagem || 'Pausada',
+    pausada: roteiro.mensagem || roteiro.avisos[0] || 'Pausada',
   }
   return { titulo, linha: linhas[fase] }
 }
