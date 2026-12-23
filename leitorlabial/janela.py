@@ -146,7 +146,6 @@ class Janela(tk.Tk):
         captura, self._captura = self._captura, None
         if captura:
             captura.parar()
-            captura.join(timeout=3)  # dá tempo de soltar a câmera
         self.destroy()
 
 

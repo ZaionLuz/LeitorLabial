@@ -1,3 +1,5 @@
+import threading
+
 import numpy as np
 import pytest
 
@@ -101,3 +103,22 @@ def test_parar_libera_a_camera_sem_erro():
     linha.join(timeout=10)
     assert not linha.is_alive() and linha.erro is None
     assert detector.fechado
+
+
+def test_parar_durante_o_carregamento_nem_abre_a_camera():
+    carregando, pode_seguir = threading.Event(), threading.Event()
+    detector, aberturas = DetectorFalso(None), []
+
+    def carregar_devagar():
+        carregando.set()
+        pode_seguir.wait(timeout=10)
+        return detector
+
+    linha = Captura(lambda: aberturas.append(1), carregar_devagar)
+    linha.start()
+    assert carregando.wait(timeout=10)
+    linha.parar()
+    pode_seguir.set()
+    linha.join(timeout=10)
+    assert not linha.is_alive() and linha.erro is None
+    assert not aberturas and detector.fechado

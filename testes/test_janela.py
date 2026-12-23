@@ -19,9 +19,6 @@ class CapturaFalsa:
     def parar(self):
         self.parada = True
 
-    def join(self, timeout):
-        pass
-
 
 def leitura(brilho=130.0):
     pontos = rosto()

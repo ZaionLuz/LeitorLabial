@@ -58,7 +58,8 @@ class Captura(threading.Thread):
     """Enquanto roda, `leitura` é sempre a mais nova. Se algo falhar, `erro` diz o quê."""
 
     def __init__(self, abrir=abrir_camera, criar_detector=_criar_detector):
-        super().__init__(daemon=True)
+        # sem daemon: ao fechar a janela, o Python espera a câmera e o detector serem soltos
+        super().__init__(daemon=False)
         self._abrir = abrir
         self._criar_detector = criar_detector
         self._parar = threading.Event()
