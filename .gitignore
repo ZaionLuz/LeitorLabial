@@ -1,0 +1,25 @@
+# Vídeos e dados das pessoas: nunca vão para o GitHub
+dados/
+*.mp4
+*.avi
+*.mkv
+*.webm
+*.npz
+
+# Modelos baixados ou treinados, e resultados gerados
+modelos/
+saida/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Segredos
+.env
+.env.*
+
+# Sistema
+.DS_Store
+Thumbs.db
