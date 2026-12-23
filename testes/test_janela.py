@@ -19,6 +19,13 @@ class CapturaFalsa:
     def parar(self):
         self.parada = True
 
+    def comecar_gravacao(self):
+        self.gravando = True
+
+    def terminar_gravacao(self):
+        self.gravando = False
+        return [leitura()] * 75
+
 
 def leitura(brilho=130.0):
     pontos = rosto()
@@ -34,8 +41,8 @@ def leitura(brilho=130.0):
 
 
 @pytest.fixture
-def janela():
-    nova = Janela(CapturaFalsa)
+def janela(tmp_path):
+    nova = Janela(CapturaFalsa, tmp_path)
     nova.withdraw()
     yield nova
     nova.fechar()
@@ -79,3 +86,38 @@ def test_desligar_para_a_captura_e_apaga_a_imagem(janela):
     assert captura.parada
     assert janela.video.itemcget(janela._quadro, "image") == ""
     assert not janela.boca.find_all()
+
+
+def test_grava_um_exemplo_pela_tela(janela, tmp_path, monkeypatch):
+    relogio = [0.0]
+    monkeypatch.setattr("leitorlabial.painel_gravacao.time.monotonic", lambda: relogio[0])
+    painel, captura = janela.painel, janela._captura
+    janela.abrir_gravacao()
+    assert painel.botao_comecar["state"] == "disabled"  # sem consentimento não começa
+    painel._aceitou.set(True)
+    painel._atualizar_botao()
+    painel.botao_comecar.invoke()
+
+    captura.leitura = leitura()
+    for _ in range(70):  # 7 s: prepara, conta 3 s, grava 2,5 s
+        relogio[0] += 0.1
+        painel.atualizar(captura.leitura)
+        if list(tmp_path.rglob("*.npz")):
+            break
+    assert len(list((tmp_path / "P01" / "sessao-1").glob("*.npz"))) == 1
+    assert painel.restam["text"] == "Faltam 59 gravações"
+
+    painel.desfazer()
+    assert not list(tmp_path.rglob("*.npz"))
+    painel.encerrar()
+    assert "nenhuma gravação" in painel.situacao["text"]
+
+
+def test_desligar_a_camera_pausa_a_sessao(janela):
+    painel = janela.painel
+    painel.comecar()
+    janela.desligar("A câmera parou.")
+    painel.atualizar(None)
+    assert painel.botao_pausar["text"] == "Continuar"
+    painel.pausar()
+    assert janela.captura is not None  # continuar liga a câmera de novo
