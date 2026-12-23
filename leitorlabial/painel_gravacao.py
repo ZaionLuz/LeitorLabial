@@ -76,8 +76,9 @@ class PainelDeGravacao(tk.Frame):
         self.restam.pack(anchor="w", pady=(6, 10))
         self._texto(
             pai,
-            "Olhe para a câmera. Quando aparecer AGORA, articule a palavra uma vez, sem som, e "
-            "feche a boca. Errou? Clique em Apagar a última.",
+            "Olhe para a câmera, com a boca fechada e parada. Quando aparecer AGORA, articule a "
+            "palavra uma vez, sem som, e fique com a boca parada até a barra terminar. "
+            "Errou? Clique em Apagar a última.",
         ).pack(anchor="w", pady=(0, 12))
         self.botao_pausar = self._botao(pai, "Pausar", self.pausar, principal=True)
         self.botao_pausar.pack(fill="x")
@@ -107,8 +108,8 @@ class PainelDeGravacao(tk.Frame):
             self._sessao, faltam = gravacoes.sessao_de_agora(
                 self._pasta, self.pessoa, datetime.datetime.now()
             )
-        except gravacoes.MuitoCedo as cedo:
-            messagebox.showinfo("Ainda não", str(cedo), parent=self)
+        except gravacoes.NaoPrecisaGravar as motivo:
+            messagebox.showinfo(motivo.titulo, str(motivo), parent=self)
             return
         pessoa, sessao = self.pessoa, self._sessao
 
