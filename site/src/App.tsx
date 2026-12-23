@@ -159,7 +159,7 @@ export default function App() {
             <h2>O projeto</h2>
             <p>
               Trabalho de conclusão de curso de <a href="https://zaionluz.github.io/Portifolio/">Zaion</a>, em
-              Ciência da Computação.
+              Ciência da Computação. O <a href="https://github.com/ZaionLuz/LeitorLabial">código está no GitHub</a>.
             </p>
           </div>
           <div>
