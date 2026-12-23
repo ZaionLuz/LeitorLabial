@@ -82,4 +82,4 @@ Antes de gravar outras pessoas para o TCC, confirme com o orientador se é preci
 .venv\Scripts\python -m pytest
 ```
 
-Os testes usam um rosto inventado e não ligam a câmera.
+Os testes usam um rosto inventado e não ligam a câmera. Os da tela podem fazer janelas piscarem por um instante; para rodar sem eles, acrescente `--ignore testes/test_janela.py`.
