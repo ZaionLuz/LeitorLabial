@@ -100,3 +100,10 @@ def test_codigo_da_pessoa():
     for numero in (0, 100):
         with pytest.raises(ValueError):
             g.codigo_da_pessoa(numero)
+
+
+def test_depois_da_segunda_sessao_a_meta_esta_completa(tmp_path):
+    completar(tmp_path, 1, AGORA)
+    fim = completar(tmp_path, 2, AGORA + datetime.timedelta(hours=2))
+    with pytest.raises(g.MetaCompleta, match="2 sessões"):
+        g.sessao_de_agora(tmp_path, "P01", fim + datetime.timedelta(days=1))

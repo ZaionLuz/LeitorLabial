@@ -49,8 +49,23 @@ _CODIGO = re.compile(r"P(?!00)[0-9]{2}")
 _DATA_NO_NOME = "%Y%m%d-%H%M%S-%f"
 
 
-class MuitoCedo(Exception):
+class NaoPrecisaGravar(Exception):
+    """Agora não é hora de gravar. `titulo` e o texto explicam por quê."""
+
+    titulo = ""
+
+
+class MetaCompleta(NaoPrecisaGravar):
+    titulo = "Meta completa"
+
+    def __init__(self):
+        super().__init__(f"As {SESSOES} sessões desta pessoa estão completas. Obrigado!")
+
+
+class MuitoCedo(NaoPrecisaGravar):
     """A sessão anterior acabou há pouco tempo para começar outra."""
+
+    titulo = "Ainda não"
 
     def __init__(self, espera):
         self.minutos = max(1, -(-int(espera.total_seconds()) // 60))
@@ -162,7 +177,7 @@ def sessao_de_agora(pasta, pessoa, agora):
     """O número da sessão a gravar e quantas gravações faltam de cada palavra.
 
     Uma sessão incompleta continua de onde parou. Depois de completa, a próxima só começa passado
-    o intervalo; antes disso, levanta MuitoCedo.
+    o intervalo; antes disso, levanta MuitoCedo. Com todas completas, levanta MetaCompleta.
     """
     contagem = contar(pasta, pessoa)
     if not contagem:
@@ -171,6 +186,8 @@ def sessao_de_agora(pasta, pessoa, agora):
     faltam = {p: max(0, POR_SESSAO - contagem[ultima][p]) for p in CLASSES}
     if any(faltam.values()):
         return ultima, faltam
+    if ultima >= SESSOES:
+        raise MetaCompleta
     passou = agora - max(data for _, _, data in _listar(pasta, pessoa))
     if passou < INTERVALO_ENTRE_SESSOES:
         raise MuitoCedo(INTERVALO_ENTRE_SESSOES - passou)
