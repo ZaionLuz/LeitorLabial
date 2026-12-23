@@ -1,0 +1,60 @@
+# Confere o projeto a cada envio. Não publica o site: isso é o npm run publicar.
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site:
+    name: Site (TypeScript)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # sem o "npm run build", que copia o detector do rosto: ele não está no git e aqui não faz falta
+      - run: npx tsc -b && npx vite build
+
+  treino:
+    name: Treino (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # um teste importa em Python o arquivo que o site exporta
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --prefix site
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+      # a versão só para processador: a comum traria gigabytes de arquivos de placa de vídeo
+      - run: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - run: python -m leitorlabial.baixar_modelo
+      # os testes da janela antiga precisam de uma tela
+      - run: python -m pytest --ignore testes/test_janela.py
