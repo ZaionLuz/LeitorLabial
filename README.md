@@ -8,9 +8,9 @@ Ele vai trabalhar com um **conjunto fechado** de palavras e frases. Não é um l
 
 | Etapa | O que é | Situação |
 |---|---|---|
-| 1. Captura | Webcam ao vivo, pontos da boca, normalização e avisos | código pronto, falta o teste com uma pessoa |
-| 2. Gravação | Gravar exemplos de cada palavra | código pronto, a tela ainda não foi aberta |
-| 3. Viabilidade | Treinar e medir se funciona | não começou |
+| 1. Captura | Webcam ao vivo, pontos da boca, normalização e avisos | feita |
+| 2. Gravação | Gravar exemplos de cada palavra | feita |
+| 3. Viabilidade | Treinar e medir se funciona | código pronto, faltam gravações |
 | 4. Ao vivo | Reconhecer, mostrar o texto e falar | não começou |
 | 5. Versão do TCC | 20 frases, calibração e teste com outras pessoas | não começou |
 
@@ -56,11 +56,29 @@ Cada arquivo, em `dados/gravacoes/`, guarda os 478 pontos do rosto sem normaliza
 
 Antes de gravar outras pessoas para o TCC, confirme com o orientador se é preciso passar pelo comitê de ética.
 
+## Testar se funciona
+
+Com as duas sessões gravadas:
+
+```
+.venv\Scripts\python -m leitorlabial.viabilidade
+```
+
+Leva alguns minutos e escreve `saida/viabilidade.md`, com a acurácia, a matriz de confusão e o valor do acaso.
+
+- **Dois modelos:** uma regressão logística, que olha a palavra inteira de uma vez, e uma GRU, que lê o movimento em ordem.
+- **Teste separado:** o modelo treina numa sessão e é testado na outra, e depois o contrário. As duas nunca se misturam.
+- **O número que decide** é a média das 5 palavras, sem o "nada", que pode ser fácil e inflar o resultado. Abaixo de 60%, o projeto para e investiga.
+- **Valores fixos:** os ajustes dos modelos foram escolhidos antes de existir a sessão 2, para nada ser ajustado olhando o teste.
+- **Pessoa 99:** serve para experimentar a tela e nunca entra no treino.
+
 ## Como funciona
 
 1. O MediaPipe acha 478 pontos do rosto em cada quadro. O programa usa os 40 dos lábios.
 2. A **normalização** tira o que não é fala: a base do nariz vira a origem, a linha dos olhos fica na horizontal e a distância entre os olhos vale 1. O tamanho não vem da boca, porque a largura dela muda com o som: o "u" fecha, o "i" estica.
-3. A **luz** é medida só no rosto. Assim, uma janela clara atrás da pessoa não engana o aviso.
+3. O **início e o fim** da palavra vêm da velocidade dos pontos da boca. A mesma conta vai servir para o treino e para o uso ao vivo.
+4. Do trecho sai a média, para sobrar o **movimento** e não o formato da boca da pessoa.
+5. A **luz** é medida só no rosto. Assim, uma janela clara atrás da pessoa não engana o aviso.
 
 ## Limitações
 
