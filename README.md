@@ -1,5 +1,13 @@
 # LeitorLabial
 
+[![Testes](https://github.com/ZaionLuz/LeitorLabial/actions/workflows/testes.yml/badge.svg)](https://github.com/ZaionLuz/LeitorLabial/actions/workflows/testes.yml)
+
+**[Abrir o site](https://zaionluz.github.io/LeitorLabial/)** (precisa de uma webcam; a imagem não sai do seu aparelho)
+
+[![O site com a câmera ligada: 40 pontos marcam os lábios e, ao lado, a boca aparece desenhada](docs/site-em-uso.png)](https://zaionluz.github.io/LeitorLabial/)
+
+<sub>Para não mostrar ninguém, a imagem usa um rosto desenhado no lugar da câmera.</sub>
+
 Protótipo de TCC em Ciência da Computação. A ideia é ler pela webcam o movimento da boca de uma pessoa que articula as palavras **sem som** e transformar em texto e voz, em português do Brasil. É para quem perdeu a voz, mas ainda consegue articular.
 
 Ele vai trabalhar com um **conjunto fechado** de palavras e frases. Não é um leitor de conversa livre.
@@ -36,7 +44,9 @@ npm.cmd --prefix site install
 
 O terceiro comando baixa o modelo do rosto (3,8 MB), que o site também usa. Depois disso, nada precisa de internet.
 
-## Abrir o site
+## Abrir o site no computador
+
+Para só usar, abra o [site publicado](https://zaionluz.github.io/LeitorLabial/). Para rodar daqui:
 
 ```
 npm.cmd --prefix site run usar
@@ -58,7 +68,7 @@ Ele monta a versão final e abre em `http://localhost:5180`. Para mexer no códi
 - A sessão 2 só abre 30 minutos depois da 1. Levante e volte: o teste precisa de um momento diferente do treino.
 - **Pessoa 99:** serve para experimentar e nunca entra no treino.
 
-As gravações ficam **no navegador, presas ao endereço**. Faça as duas sessões no mesmo navegador e exporte ao terminar cada uma, porque limpar os dados do navegador apaga tudo.
+As gravações ficam **no navegador, presas ao endereço**: as feitas em `localhost` não aparecem no site publicado, e o contrário também. Faça as duas sessões no mesmo navegador e exporte ao terminar cada uma, porque limpar os dados do navegador apaga tudo.
 
 Cada gravação guarda os 478 pontos do rosto sem normalizar, os tempos, imagens de 96 × 96 da região da boca em tons de cinza, e a pessoa (só um número), a sessão, a palavra e a data.
 
@@ -92,6 +102,7 @@ Leva alguns minutos e escreve `saida/viabilidade.md`, com a acurácia, a matriz 
 - **Teste separado:** o modelo treina numa sessão e é testado na outra, e depois o contrário. As duas nunca se misturam.
 - **O número que decide** é a média das 5 palavras, sem o "nada", que pode ser fácil e inflar o resultado. Abaixo de 60%, o projeto para e investiga.
 - **Valores fixos:** os ajustes dos modelos foram escolhidos antes de existir a sessão 2, para nada ser ajustado olhando o teste.
+
 ## Como funciona
 
 1. O MediaPipe acha 478 pontos do rosto em cada quadro. O programa usa os 40 dos lábios.
@@ -112,6 +123,7 @@ Leva alguns minutos e escreve `saida/viabilidade.md`, com a acurácia, a matriz 
 - Fora da gravação, nada é guardado: a imagem é analisada na memória e descartada.
 - As gravações ficam no navegador até serem exportadas ou apagadas. São sem nome e sem som.
 - **Apagar no site não apaga o que já foi exportado ou importado.** Para apagar tudo de uma pessoa, apague também o arquivo `.zip` e use a janela antiga para limpar `dados/`.
+- No site publicado é igual: não existe servidor que receba imagens. O GitHub, que hospeda as páginas, só registra o acesso, como em qualquer site.
 - O áudio nunca é usado: o site só pede a câmera.
 - A versão final do site só pode se conectar ao próprio endereço, por uma regra do navegador (`site/csp.ts`).
 - Vídeos, dados das pessoas e modelos ficam fora do GitHub, pelo `.gitignore`.
@@ -125,3 +137,22 @@ npm.cmd --prefix site test
 ```
 
 Os testes usam um rosto inventado e não ligam a câmera. Os da tela podem fazer janelas piscarem por um instante; para rodar sem eles, acrescente `--ignore testes/test_janela.py`.
+
+No GitHub, os mesmos testes rodam a cada envio, menos os da janela antiga.
+
+## Publicar o site
+
+```
+npm.cmd --prefix site run publicar
+```
+
+Monta a versão final e envia para o ramo `gh-pages`, de onde o GitHub Pages serve o site. Só funciona com tudo guardado no git.
+
+## Créditos
+
+- [MediaPipe](https://github.com/google-ai-edge/mediapipe) e o detector de rosto Face Landmarker, do Google (Apache 2.0).
+- Letra [Atkinson Hyperlegible Next](https://www.brailleinstitute.org/freefont/), do Braille Institute (OFL 1.1).
+
+## Licença
+
+O código e os desenhos têm a [licença MIT](LICENSE): pode usar, mudar e distribuir, desde que mantenha o aviso com o nome do autor. Ela não cobre o detector de rosto e a letra, que têm as licenças acima.
