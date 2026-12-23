@@ -63,11 +63,20 @@ class Captura(threading.Thread):
         self._abrir = abrir
         self._criar_detector = criar_detector
         self._parar = threading.Event()
+        self._guardadas = None  # lista de leituras, só enquanto grava
         self.leitura = None
         self.erro = None
 
     def parar(self):
         self._parar.set()
+
+    def comecar_gravacao(self):
+        """Passa a guardar todos os quadros: a janela mostra só o mais novo e pularia alguns."""
+        self._guardadas = []
+
+    def terminar_gravacao(self):
+        guardadas, self._guardadas = self._guardadas, None
+        return guardadas or []
 
     def run(self):
         camera = detector = None
@@ -112,7 +121,7 @@ class Captura(threading.Thread):
             pontos = detector.detectar(imagem, tempo_ms)
             altura, largura = imagem.shape[:2]
             brilho = medir_brilho(imagem, pontos)
-            self.leitura = Leitura(
+            leitura = Leitura(
                 imagem=imagem,
                 tempo_ms=tempo_ms,
                 pontos=pontos,
@@ -121,3 +130,7 @@ class Captura(threading.Thread):
                 avisos=avaliar(brilho, pontos, velocidade),
                 quadros_por_segundo=velocidade,
             )
+            guardadas = self._guardadas
+            if guardadas is not None:
+                guardadas.append(leitura)
+            self.leitura = leitura

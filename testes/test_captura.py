@@ -122,3 +122,14 @@ def test_parar_durante_o_carregamento_nem_abre_a_camera():
     linha.join(timeout=10)
     assert not linha.is_alive() and linha.erro is None
     assert not aberturas and detector.fechado
+
+
+def test_guarda_todos_os_quadros_enquanto_grava():
+    linha = Captura(lambda: CameraFalsa(20), lambda: DetectorFalso(rosto()))
+    linha.comecar_gravacao()
+    linha.start()
+    linha.join(timeout=10)
+    guardadas = linha.terminar_gravacao()
+    assert len(guardadas) == 20
+    assert guardadas[-1] is linha.leitura
+    assert linha.terminar_gravacao() == []
