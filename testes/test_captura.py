@@ -57,6 +57,11 @@ def test_entrega_a_boca_normalizada_e_sem_avisos():
     assert leitura.avisos == []
 
 
+def test_so_diz_a_velocidade_depois_de_alguns_quadros():
+    assert rodar(CameraFalsa(3), DetectorFalso(rosto())).leitura.quadros_por_segundo is None
+    assert rodar(CameraFalsa(60), DetectorFalso(rosto())).leitura.quadros_por_segundo > 0
+
+
 def test_sem_rosto_nao_ha_boca():
     leitura = rodar(CameraFalsa(3), DetectorFalso(None)).leitura
     assert leitura.boca is None

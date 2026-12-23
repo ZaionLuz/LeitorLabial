@@ -13,6 +13,8 @@ from leitorlabial.boca import normalizar
 LARGURA, ALTURA, QUADROS_POR_SEGUNDO = 640, 480, 30
 # a webcam pode falhar em alguns quadros ao ligar; depois disto, foi desligada ou está em uso
 FALHAS_SEGUIDAS = 30
+# quantos quadros esperar para dizer a velocidade: os primeiros costumam atrasar
+QUADROS_PARA_MEDIR = 30
 
 
 class ErroDeCamera(RuntimeError):
@@ -29,7 +31,7 @@ class Leitura:
     boca: np.ndarray | None  # os 40 da boca, normalizados
     brilho: float
     avisos: list
-    quadros_por_segundo: float
+    quadros_por_segundo: float | None  # None nos primeiros quadros
 
 
 def abrir_camera(numero=0):
@@ -86,7 +88,7 @@ class Captura(threading.Thread):
         inicio = time.monotonic()
         anterior = -1
         intervalo = None  # média dos últimos quadros, em ms
-        falhas = 0
+        falhas = quadros = 0
         while not self._parar.is_set():
             chegou, imagem = camera.read()
             if not chegou:
@@ -98,11 +100,13 @@ class Captura(threading.Thread):
                 time.sleep(0.03)
                 continue
             falhas = 0
+            quadros += 1
             tempo_ms = max(anterior + 1, round((time.monotonic() - inicio) * 1000))
             if anterior >= 0:
                 passou = tempo_ms - anterior
                 intervalo = passou if intervalo is None else 0.9 * intervalo + 0.1 * passou
             anterior = tempo_ms
+            velocidade = 1000 / intervalo if quadros > QUADROS_PARA_MEDIR else None
 
             pontos = detector.detectar(imagem, tempo_ms)
             altura, largura = imagem.shape[:2]
@@ -113,6 +117,6 @@ class Captura(threading.Thread):
                 pontos=pontos,
                 boca=None if pontos is None else normalizar(pontos, largura, altura),
                 brilho=brilho,
-                avisos=avaliar(brilho, pontos),
-                quadros_por_segundo=1000 / intervalo if intervalo else 0.0,
+                avisos=avaliar(brilho, pontos, velocidade),
+                quadros_por_segundo=velocidade,
             )

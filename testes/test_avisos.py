@@ -1,7 +1,14 @@
 import numpy as np
 import pytest
 
-from leitorlabial.avisos import POUCA_LUZ, ROSTO_FORA, SEM_ROSTO, avaliar, medir_brilho
+from leitorlabial.avisos import (
+    CAMERA_LENTA,
+    POUCA_LUZ,
+    ROSTO_FORA,
+    SEM_ROSTO,
+    avaliar,
+    medir_brilho,
+)
 from rosto_de_teste import ALTURA, LARGURA, rosto
 
 
@@ -9,8 +16,8 @@ def imagem(brilho):
     return np.full((ALTURA, LARGURA, 3), brilho, dtype=np.uint8)
 
 
-def avisos(quadro, pontos):
-    return avaliar(medir_brilho(quadro, pontos), pontos)
+def avisos(quadro, pontos, quadros_por_segundo=30.0):
+    return avaliar(medir_brilho(quadro, pontos), pontos, quadros_por_segundo)
 
 
 def test_rosto_inteiro_e_iluminado_nao_tem_aviso():
@@ -43,3 +50,16 @@ def test_rosto_todo_fora_da_imagem_nao_quebra_a_conta_do_brilho():
 
 def test_escuro_e_fora_do_quadro_mostra_os_dois():
     assert avisos(imagem(20), rosto(centro=(30, 240))) == [POUCA_LUZ, ROSTO_FORA]
+
+
+def test_camera_lenta_com_imagem_clara_tambem_avisa():
+    """Com luz média, a webcam clareia a imagem demorando mais em cada quadro."""
+    assert avisos(imagem(130), rosto(), 10.0) == [CAMERA_LENTA]
+
+
+def test_no_escuro_basta_o_aviso_de_pouca_luz():
+    assert avisos(imagem(20), rosto(), 10.0) == [POUCA_LUZ]
+
+
+def test_nao_avisa_da_velocidade_antes_de_medir():
+    assert avisos(imagem(130), rosto(), None) == []
