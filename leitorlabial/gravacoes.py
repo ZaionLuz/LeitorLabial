@@ -10,11 +10,12 @@ import re
 import shutil
 from collections import Counter
 from dataclasses import dataclass
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
 
-from leitorlabial.boca import recortar
+from leitorlabial.boca import LADO_DO_RECORTE, TOTAL_DE_PONTOS, recortar
 
 PASTA = Path(__file__).resolve().parent.parent / "dados" / "gravacoes"
 
@@ -83,8 +84,8 @@ def _pasta_da_pessoa(pasta, pessoa):
 def salvar(pasta, pessoa, sessao, palavra, instrucao, leituras, agora):
     """Grava os quadros de um exemplo e devolve o caminho do arquivo."""
     altura, largura = leituras[0].imagem.shape[:2]
-    sem_rosto = np.full((478, 3), np.nan)
-    sem_boca = np.zeros((96, 96), dtype=np.uint8)
+    sem_rosto = np.full((TOTAL_DE_PONTOS, 3), np.nan)
+    sem_boca = np.zeros((LADO_DO_RECORTE, LADO_DO_RECORTE), dtype=np.uint8)
     pontos = [sem_rosto if q.pontos is None else q.pontos for q in leituras]
     bocas = [sem_boca if q.pontos is None else recortar(q.imagem, q.pontos) for q in leituras]
     tempos = np.array([q.tempo_ms for q in leituras])
@@ -98,7 +99,7 @@ def salvar(pasta, pessoa, sessao, palavra, instrucao, leituras, agora):
         "data": agora.isoformat(timespec="seconds"),
         "largura": largura,
         "altura": altura,
-        "mediapipe": "0.10.21",
+        "mediapipe": version("mediapipe"),
     }
 
     destino = _pasta_da_pessoa(pasta, pessoa) / f"sessao-{sessao}"

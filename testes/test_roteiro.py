@@ -111,14 +111,16 @@ def test_gravacao_ruim_e_recusada_e_a_palavra_se_repete():
     assert estudio.salvas == ["água"]
 
 
-@pytest.mark.parametrize("ruins, resposta", [(1, None), (2, SEM_ROSTO)])
+@pytest.mark.parametrize("ruins, resposta", [(10, None), (11, SEM_ROSTO)])
 def test_tolera_poucos_quadros_ruins(ruins, resposta):
     sem_rosto = SimpleNamespace(avisos=[SEM_ROSTO])
-    assert r.problema([sem_rosto] * ruins + [BOA] * (10 - ruins)) == resposta
+    assert r.problema([sem_rosto] * ruins + [BOA] * (100 - ruins)) == resposta
 
 
-def test_sem_nenhum_quadro_e_recusada():
-    assert "não mandou imagem" in r.problema([])
+@pytest.mark.parametrize("quadros", [0, 39])
+def test_camera_que_travou_no_meio_e_recusada(quadros):
+    assert "travou" in r.problema([BOA] * quadros)
+    assert r.problema([BOA] * 40) is None
 
 
 def test_pausar_no_meio_descarta_e_continuar_repete_a_palavra():
@@ -161,3 +163,27 @@ def test_nao_desfaz_durante_uma_gravacao():
 
 def test_sem_nada_para_gravar_ja_comeca_no_fim():
     assert Estudio([]).roteiro.fase == r.FIM
+
+
+def test_textos_de_cada_fase():
+    estudio = Estudio()
+    textos = lambda leitura=BOA: r.textos(estudio.roteiro, leitura, estudio.agora)
+    assert textos(None) == ("água", "Esperando a câmera…")
+    assert textos(ESCURA) == ("água", "Resolva o aviso abaixo para continuar")
+    estudio.ate(r.CONTANDO)
+    assert textos() == ("água", "Comece em 3")
+    estudio.ate(r.GRAVANDO)
+    assert textos() == ("água", "AGORA: articule sem som")
+    estudio.ate(r.RECUSADA, ESCURA)
+    assert POUCA_LUZ in textos()[1]
+    estudio.ate(r.SALVA)
+    assert textos() == ("dor", "Salva ✓ Prepare-se para esta")
+    estudio.ate(r.FIM)
+    assert textos() == ("Sessão completa", "Obrigado!")
+
+
+def test_no_nada_o_titulo_e_a_instrucao():
+    estudio = Estudio([])
+    estudio.roteiro = r.Roteiro([r.Item(NADA, "Sorria")], estudio.comecar, None, None, None)
+    estudio.ate(r.GRAVANDO)
+    assert r.textos(estudio.roteiro, BOA, estudio.agora) == ("Sorria", "AGORA: faça isso")

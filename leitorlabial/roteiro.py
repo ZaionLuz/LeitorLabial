@@ -8,6 +8,7 @@ from collections import Counter
 from dataclasses import dataclass
 from itertools import cycle
 
+from leitorlabial.avisos import QUADROS_POR_SEGUNDO_MINIMO
 from leitorlabial.gravacoes import NADA
 
 CONTAGEM_MS = 3000
@@ -16,6 +17,8 @@ MOSTRAR_SALVA_MS = 800
 MOSTRAR_RECUSADA_MS = 3000
 # um aviso em mais quadros do que isto estraga o exemplo
 TOLERANCIA = 0.1
+# com menos, a câmera travou no meio; 80% porque o primeiro e o último quadro podem faltar
+MINIMO_DE_QUADROS = int(0.8 * QUADROS_POR_SEGUNDO_MINIMO * GRAVACAO_MS / 1000)
 
 # "Nada" precisa ter de tudo o que não é palavra; senão o modelo só aprende "boca parada".
 INSTRUCOES_DO_NADA = (
@@ -57,11 +60,13 @@ def sortear_ordem(faltam, sorteio=random):
 
 def problema(leituras):
     """O aviso que estragou a gravação, ou None se ela serve."""
-    if not leituras:
-        return "A câmera não mandou imagem."
     vezes = Counter(aviso for leitura in leituras for aviso in leitura.avisos)
     aviso, quantas = vezes.most_common(1)[0] if vezes else (None, 0)
-    return aviso if quantas > TOLERANCIA * len(leituras) else None
+    if quantas > TOLERANCIA * len(leituras):
+        return aviso
+    if len(leituras) < MINIMO_DE_QUADROS:
+        return "A câmera travou no meio."
+    return None
 
 
 class Roteiro:
@@ -154,3 +159,29 @@ class Roteiro:
         self._fila.insert(0, item)
         if self.fase != PAUSADA:
             self._ir(ESPERANDO, agora)
+
+
+def textos(roteiro, leitura, agora):
+    """O que mostrar sobre o vídeo: (título, linha de baixo)."""
+    if roteiro.fase == FIM:
+        return "Sessão completa", "Obrigado!"
+    item = roteiro.item
+    if item is None:  # a última acabou de ser salva
+        return "Sessão completa", "Salva ✓"
+    # "nada" não é para articular: o que a pessoa precisa ler é a instrução
+    titulo = item.instrucao if item.palavra == NADA else item.palavra
+    if roteiro.fase == SALVA:
+        return titulo, "Salva ✓ Prepare-se para esta"
+    if roteiro.fase == RECUSADA:
+        return titulo, f"Não valeu, vamos repetir. {roteiro.mensagem}"
+    if roteiro.fase == PAUSADA:
+        return titulo, "Pausada"
+    if roteiro.fase == CONTANDO:
+        return titulo, f"Comece em {roteiro.contagem(agora)}"
+    if roteiro.fase == GRAVANDO:
+        return titulo, "AGORA: faça isso" if item.palavra == NADA else "AGORA: articule sem som"
+    if leitura is None:
+        return titulo, "Esperando a câmera…"
+    if leitura.avisos:
+        return titulo, "Resolva o aviso abaixo para continuar"
+    return titulo, "Prepare-se"
