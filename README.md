@@ -101,7 +101,7 @@ Leva alguns minutos e escreve `saida/viabilidade.md`, com a acurácia, a matriz 
 - **Dois modelos:** uma regressão logística, que olha a palavra inteira de uma vez, e uma GRU, que lê o movimento em ordem.
 - **Teste separado:** o modelo treina numa sessão e é testado na outra, e depois o contrário. As duas nunca se misturam.
 - **O número que decide** é a média das 5 palavras, sem o "nada", que pode ser fácil e inflar o resultado. Abaixo de 60%, o projeto para e investiga.
-- **Valores fixos:** os ajustes dos modelos foram escolhidos antes de existir a sessão 2, para nada ser ajustado olhando o teste.
+- **Valores fixos:** os ajustes dos modelos foram escolhidos antes de existir a sessão 2, para nada ser ajustado olhando o teste. Os limites que acham o início e o fim da palavra foram escolhidos olhando 6 gravações de experiência, que não entram no resultado.
 
 ## Como funciona
 

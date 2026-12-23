@@ -37,7 +37,8 @@ jobs:
 
   treino:
     name: Treino (Python)
-    runs-on: ubuntu-latest
+    # o requirements.txt foi feito para o Windows, onde o projeto é usado
+    runs-on: windows-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -52,9 +53,7 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      # a versão só para processador: a comum traria gigabytes de arquivos de placa de vídeo
-      - run: pip install torch==2.16.0 --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -r requirements.txt
       - run: python -m leitorlabial.baixar_modelo
-      # os testes da janela antiga precisam de uma tela
+      # os testes da janela antiga abrem janelas
       - run: python -m pytest --ignore testes/test_janela.py
