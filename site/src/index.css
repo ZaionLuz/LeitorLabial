@@ -398,7 +398,8 @@ noscript {
   .abertura h1 {
     grid-area: titulo;
     margin-right: 0;
-    font-size: clamp(5rem, 9vw, 9rem);
+    font-size: clamp(5rem, 9vw, 8.1rem);
+    white-space: nowrap;
   }
 
   .bocona {
@@ -766,6 +767,12 @@ input[type='number'] {
 
 /* no celular, o vídeo e o que fazer cabem juntos */
 @media (max-width: 40rem) {
+  /* a faixa da palavra não pode cobrir o rosto */
+  .camera:has(.pedido) {
+    aspect-ratio: 1;
+    max-height: none;
+  }
+
   .camera[data-fase='pronta'] :is(.situacao, button) {
     min-height: 0;
     padding: 0.4rem 0.75rem;
