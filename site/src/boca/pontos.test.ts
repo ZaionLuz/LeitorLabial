@@ -1,18 +1,17 @@
-import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import dados from '../../../fixtures/boca.json'
 import { avaliar, medirBrilho } from '../camera/avisos.ts'
 import { LADO_DO_RECORTE, normalizar, recortar, type Imagem } from './pontos.ts'
 
 interface Caso {
   pontos: number[]
-  normalizados: [number, number][]
+  normalizados: number[][]
   recorte: number[]
   brilho: number
   avisos: string[]
 }
-const { largura, altura, casos } = JSON.parse(
-  readFileSync(new URL('../../../fixtures/boca.json', import.meta.url), 'utf8'),
-) as { largura: number; altura: number; casos: Caso[] }
+const { largura, altura } = dados
+const casos = dados.casos as Caso[]
 
 function montarImagem(): Imagem {
   const data = new Uint8ClampedArray(4 * largura * altura)
