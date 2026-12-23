@@ -23,3 +23,10 @@ __pycache__/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Site: pacotes, arquivos copiados na partida e o que foi exportado dele
+node_modules/
+site/dist/
+site/public/wasm/
+site/public/modelo/
+leitorlabial-*.zip
