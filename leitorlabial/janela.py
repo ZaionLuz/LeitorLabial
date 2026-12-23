@@ -13,7 +13,7 @@ from leitorlabial.estilo import AVISO, FONTE, FUNDO, LADO, PAINEL, TEXTO
 from leitorlabial.gravacoes import PASTA
 from leitorlabial.painel_gravacao import PainelDeGravacao
 
-ALTURA_DA_FAIXA = 92  # sobre o vídeo, com a palavra a articular
+ALTURA_DA_FAIXA = 120  # cabe um título e duas linhas, sobre o vídeo, com a palavra a articular
 AMPLIACAO = 230  # pixels para cada distância entre os olhos
 INTERVALO_MS = 15
 
@@ -44,8 +44,10 @@ class Janela(tk.Tk):
         # a palavra a gravar fica no alto, perto da câmera, para a pessoa olhar para a frente
         self._faixa = [
             self.video.create_rectangle(0, 0, LARGURA, ALTURA_DA_FAIXA, width=0),
-            self.video.create_text(LARGURA // 2, 32, font=(FONTE, 26, "bold"), width=LARGURA - 20),
-            self.video.create_text(LARGURA // 2, 68, font=(FONTE, 12), width=LARGURA - 20),
+            self.video.create_text(LARGURA // 2, 30, font=(FONTE, 22, "bold")),
+            self.video.create_text(
+                LARGURA // 2, 56, anchor="n", justify="center", font=(FONTE, 12), width=LARGURA - 20
+            ),
             self.video.create_rectangle(0, ALTURA_DA_FAIXA - 6, 0, ALTURA_DA_FAIXA, width=0, fill=FUNDO),
         ]
         self.esconder_faixa()
