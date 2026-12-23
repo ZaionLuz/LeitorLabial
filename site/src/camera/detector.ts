@@ -1,21 +1,30 @@
 import type { FaceLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision'
 import { TOTAL_DE_PONTOS, type PontosDoRosto } from '../boca/pontos.ts'
 
-/** Vai em cada gravação: outra versão, ou a placa de vídeo, pode dar pontos um pouco diferentes. */
-export const MEDIAPIPE = { versao: '0.10.21', delegado: 'CPU' } as const
+/** Vai em cada gravação: outra versão pode dar pontos um pouco diferentes. */
+export const VERSAO_DO_MEDIAPIPE = '0.10.21'
+
+/** Quem faz as contas: a placa de vídeo ou o processador. */
+export type Delegado = 'GPU' | 'CPU'
 
 /**
- * Tudo vem do próprio site, nada de CDN, e só é baixado quando a câmera é ligada. Sempre no
- * processador, como no Python: assim, uma sessão não sai diferente da outra por causa da placa de vídeo.
+ * Tudo vem do próprio site, nada de CDN, e só é baixado quando a câmera é ligada. No computador do
+ * desenvolvimento, cada quadro leva 13 ms na placa de vídeo e 28 no processador, e a 30 quadros por
+ * segundo só há 33. O processador fica para quem não tem placa que sirva.
  */
-export async function criarDetector(): Promise<FaceLandmarker> {
+export async function criarDetector(): Promise<{ detector: FaceLandmarker; delegado: Delegado }> {
   const { FilesetResolver, FaceLandmarker } = await import('@mediapipe/tasks-vision')
   const pasta = import.meta.env.BASE_URL
-  return FaceLandmarker.createFromOptions(await FilesetResolver.forVisionTasks(`${pasta}wasm`), {
-    baseOptions: { modelAssetPath: `${pasta}modelo/face_landmarker.task`, delegate: MEDIAPIPE.delegado },
-    runningMode: 'VIDEO',
-    numFaces: 1,
+  const arquivos = await FilesetResolver.forVisionTasks(`${pasta}wasm`)
+  const criar = async (delegado: Delegado) => ({
+    detector: await FaceLandmarker.createFromOptions(arquivos, {
+      baseOptions: { modelAssetPath: `${pasta}modelo/face_landmarker.task`, delegate: delegado },
+      runningMode: 'VIDEO',
+      numFaces: 1,
+    }),
+    delegado,
   })
+  return criar('GPU').catch(() => criar('CPU'))
 }
 
 /** Põe os 478 pontos em fila, ou devolve null sem rosto. */

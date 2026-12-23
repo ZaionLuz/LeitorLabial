@@ -3,7 +3,7 @@ import { useEffect, useState, type RefObject } from 'react'
 import { normalizar, recortar, type PontosDoRosto } from '../boca/pontos.ts'
 import { avaliar, medirBrilho } from './avisos.ts'
 import { desenharBoca } from './desenhar.ts'
-import { criarDetector, emFila } from './detector.ts'
+import { criarDetector, emFila, type Delegado } from './detector.ts'
 import { cameraParou, mensagemDeErro } from './erros.ts'
 import { criarRelogio } from './velocidade.ts'
 
@@ -19,6 +19,7 @@ export interface Leitura {
   recorte: Uint8Array | null
   avisos: string[]
   quadrosPorSegundo: number | null
+  delegado: Delegado
 }
 
 export type Fase = 'desligada' | 'permissao' | 'carregando' | 'pronta'
@@ -49,6 +50,7 @@ export function useCamera(
     let pedido = 0
     let camera: MediaStream | undefined
     let detector: FaceLandmarker | undefined
+    let delegado: Delegado = 'GPU'
     const marcar = criarRelogio()
 
     const liberar = () => {
@@ -83,6 +85,7 @@ export function useCamera(
           recorte: pontos && recortar(imagem, pontos),
           avisos: avaliar(medirBrilho(imagem, pontos), pontos, quadrosPorSegundo),
           quadrosPorSegundo,
+          delegado,
         }
         desenharBoca(contexto, pontos)
         aoLerRef.current?.(leitura)
@@ -103,7 +106,7 @@ export function useCamera(
       setFase('permissao')
       // baixa o detector enquanto a pessoa responde ao pedido da câmera
       const criando = criarDetector().then((novo) => {
-        detector = novo
+        ;({ detector, delegado } = novo)
         if (encerrado) liberar()
       })
       criando.catch(() => {}) // o erro é tratado no await abaixo, se a câmera abrir

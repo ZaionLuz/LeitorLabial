@@ -14,8 +14,9 @@ const leituras = Array.from({ length: 50 }, (_, i) => ({
   recorte: i === 2 ? null : new Uint8Array(96 * 96).fill(i),
   avisos: [],
   quadrosPorSegundo: 30,
+  delegado: 'GPU' as const,
 }))
-const quem = { pessoa: 'P07', sessao: 1, mediapipe: { versao: '0.10.21', delegado: 'CPU' } }
+const quem = { pessoa: 'P07', sessao: 1 }
 const quando = new Date(2026, 11, 24, 9, 5, 7, 42)
 const entradas = await Promise.all([
   montarGravacao(quem, { palavra: 'água', instrucao: 'Articule sem som' }, leituras, quando),

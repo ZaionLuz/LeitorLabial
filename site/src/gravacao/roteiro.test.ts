@@ -13,6 +13,7 @@ const leitura = (mudar: Partial<Leitura> = {}): Leitura => ({
   recorte: null,
   avisos: [],
   quadrosPorSegundo: 30,
+  delegado: 'GPU',
   ...mudar,
 })
 const AGUA: Item = { palavra: 'água', instrucao: 'Articule sem som' }
@@ -119,7 +120,7 @@ describe('sessão', () => {
   })
 
   it('uma pausa pedida enquanto salva vale depois de salvar', async () => {
-    let terminar = (_: string) => {}
+    let terminar: (nome: string) => void = () => {}
     salvar.mockReturnValue(new Promise((resolve) => (terminar = resolve)))
     await filmar(5700)
     expect(roteiro.fase).toBe('salvando')

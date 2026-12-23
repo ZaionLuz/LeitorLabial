@@ -125,6 +125,11 @@ export class Roteiro {
     return Math.max(1, Math.ceil((CONTAGEM_MS - (agora - this.#desde)) / 1000))
   }
 
+  /** Quanto da gravação já passou, de 0 a 1. */
+  progresso(agora: number) {
+    return this.fase === 'gravando' ? Math.min(1, (agora - this.#desde) / GRAVACAO_MS) : 0
+  }
+
   #ir(fase: FaseDaGravacao, agora: number, mensagem = '') {
     this.fase = fase
     this.#desde = agora

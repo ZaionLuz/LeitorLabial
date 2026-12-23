@@ -1,5 +1,6 @@
 /** Transforma uma gravação no .npz que leitorlabial/gravacoes.py já sabe ler. */
 import { LADO_DO_RECORTE, TOTAL_DE_PONTOS } from '../boca/pontos.ts'
+import { VERSAO_DO_MEDIAPIPE } from '../camera/detector.ts'
 import type { Leitura } from '../camera/useCamera.ts'
 import type { Item } from './roteiro.ts'
 import { CLASSES } from './sessao.ts'
@@ -16,7 +17,6 @@ export const CONSENTIMENTO = {
 export interface Quem {
   pessoa: string
   sessao: number
-  mediapipe: { versao: string; delegado: string }
 }
 
 type Numeros = Float32Array<ArrayBuffer> | Int32Array<ArrayBuffer> | Uint32Array<ArrayBuffer> | Uint8Array<ArrayBuffer>
@@ -45,12 +45,12 @@ function datas(quando: Date) {
 }
 
 export async function montarGravacao(
-  { pessoa, sessao, mediapipe }: Quem,
+  { pessoa, sessao }: Quem,
   item: Item,
   leituras: readonly Leitura[],
   quando: Date,
 ): Promise<Entrada> {
-  const { largura, altura, tempoMs: inicio } = leituras[0]
+  const { largura, altura, delegado, tempoMs: inicio } = leituras[0]
   const { noNome, iso } = datas(quando)
   const quadros = leituras.length
   const porBoca = LADO_DO_RECORTE ** 2
@@ -70,9 +70,9 @@ export async function montarGravacao(
     data: iso,
     largura,
     altura,
-    mediapipe: mediapipe.versao,
+    mediapipe: VERSAO_DO_MEDIAPIPE,
     origem: 'site',
-    delegado: mediapipe.delegado,
+    delegado,
   })
   const letras = Uint32Array.from([...dados].map((letra) => letra.codePointAt(0)!))
   const partes = await Promise.all([
