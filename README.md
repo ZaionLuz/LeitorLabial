@@ -8,8 +8,8 @@ Ele vai trabalhar com um **conjunto fechado** de palavras e frases. Não é um l
 
 | Etapa | O que é | Situação |
 |---|---|---|
-| 1. Captura | Webcam ao vivo, pontos da boca, normalização e avisos | feita |
-| 2. Gravação | Gravar exemplos de cada palavra | não começou |
+| 1. Captura | Webcam ao vivo, pontos da boca, normalização e avisos | código pronto, falta o teste com uma pessoa |
+| 2. Gravação | Gravar exemplos de cada palavra | código pronto, a tela ainda não foi aberta |
 | 3. Viabilidade | Treinar e medir se funciona | não começou |
 | 4. Ao vivo | Reconhecer, mostrar o texto e falar | não começou |
 | 5. Versão do TCC | 20 frases, calibração e teste com outras pessoas | não começou |
@@ -40,6 +40,22 @@ A janela mostra:
 - **a boca normalizada**, que fica no lugar quando a cabeça se move ou inclina e só muda quando a boca se mexe;
 - **os avisos** de pouca luz, câmera lenta, nenhum rosto e rosto saindo do quadro.
 
+## Gravar exemplos
+
+Clique em **Gravar exemplos**, escolha o número da pessoa, leia o consentimento e comece.
+
+- São 6 classes: água, dor, ajuda, banheiro, obrigado e "nada" (boca parada, sorriso, mastigar e outros movimentos).
+- Cada sessão tem 10 gravações de cada classe, em ordem sorteada. A meta é 2 sessões, ou 20 por classe.
+- Cada gravação dura 2,5 segundos, depois de uma contagem de 3.
+- Se o rosto sumir, faltar luz ou a câmera travar, a gravação é recusada e a palavra se repete.
+- **Apagar a última** desfaz um erro. Dá para pausar, encerrar e continuar outro dia.
+- A sessão 2 só abre 30 minutos depois da 1. Levante e volte: o teste precisa de um momento diferente do treino.
+- **Apagar dados desta pessoa** remove todas as gravações dela, de vez.
+
+Cada arquivo, em `dados/gravacoes/`, guarda os 478 pontos do rosto sem normalizar, os tempos, imagens de 96 × 96 da região da boca em tons de cinza, e a pessoa (só um número), a sessão, a palavra e a data.
+
+Antes de gravar outras pessoas para o TCC, confirme com o orientador se é preciso passar pelo comitê de ética.
+
 ## Como funciona
 
 1. O MediaPipe acha 478 pontos do rosto em cada quadro. O programa usa os 40 dos lábios.
@@ -54,7 +70,8 @@ A janela mostra:
 
 ## Privacidade
 
-- A etapa atual não grava nada. A imagem é analisada na memória e descartada.
+- Fora da tela de gravação, nada é gravado: a imagem é analisada na memória e descartada.
+- As gravações ficam só neste computador, sem nome e sem som.
 - O áudio nunca é usado.
 - Vídeos, dados das pessoas e modelos ficam fora do GitHub, pelo `.gitignore`.
 - O MediaPipe está fixo na versão 0.10.21. As versões novas [enviam dados de uso ao Google](https://github.com/google-ai-edge/mediapipe/issues/6291) e não têm opção para desligar.
