@@ -4,6 +4,7 @@ import type { Leitura } from '../camera/useCamera.ts'
 import { CONSENTIMENTO, montarGravacao } from './arquivo.ts'
 import * as banco from './banco.ts'
 import Rever from './Rever.tsx'
+import { manterTelaAcesa } from './telaAcesa.ts'
 import { Roteiro, sortearOrdem, textos } from './roteiro.ts'
 import { codigoDaPessoa, SESSOES, situacaoDaPessoa, TOTAL_DA_SESSAO, type Ficha } from './sessao.ts'
 
@@ -263,6 +264,9 @@ function Sessao(props: PropsDaSessao) {
   const { titulo, linha } = textos(roteiro, agora)
   const acabou = roteiro.fase === 'fim'
   const pausada = roteiro.fase === 'pausada'
+  useEffect(() => {
+    if (!pausada && !acabou) return manterTelaAcesa()
+  }, [pausada, acabou])
 
   function alternarPausa() {
     if (pausada) {
