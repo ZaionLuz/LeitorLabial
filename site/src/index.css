@@ -354,16 +354,16 @@ noscript {
 }
 
 /* a sílaba acende quando a boca passa por ela */
-.silabas span {
+.silaba {
   opacity: 0.28;
 }
 
-.silabas span[data-dita='true'] {
+.silaba[data-dita='true'] {
   opacity: 1;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .silabas span[data-dita='true'] {
+  .silaba[data-dita='true'] {
     transition: opacity 0.12s ease-out;
   }
 }
@@ -723,6 +723,18 @@ input[type='number'] {
   padding: 1rem 1.25rem;
   border: 2px solid var(--marfim);
   border-radius: var(--raio);
+}
+
+.rever {
+  display: grid;
+  gap: 0.6rem;
+  justify-items: start;
+  width: 100%;
+  max-width: 24rem;
+}
+
+.rever .vitrine {
+  aspect-ratio: 5 / 3;
 }
 
 .restam b {

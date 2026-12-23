@@ -1,11 +1,9 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import Boca, { mover } from '../boca/Boca.tsx'
+import Boca from '../boca/Boca.tsx'
+import { ALTURA_DA_BOCA, mover, QUADRO_DA_PESSOA } from '../boca/mover.ts'
 import { FORMAS, pontosDaForma } from '../boca/formas.ts'
 import type { Leitura } from './useCamera.ts'
 
-/** Onde a boca costuma ficar em relação ao nariz, que é a origem dos pontos normalizados. */
-const ALTURA_DA_BOCA = 0.3
-const QUADRO = `-0.43 ${ALTURA_DA_BOCA - 0.24} 0.86 0.57`
 const PARADA = pontosDaForma(FORMAS.parada).map(([x, y]) => [x, y + ALTURA_DA_BOCA] as const)
 
 interface Props {
@@ -32,7 +30,7 @@ export default function AoVivo({ ligada, temRosto, quadrosPorSegundo, aoLerRef }
     <section className="painel ao-vivo" aria-labelledby="titulo-ao-vivo">
       <h1 id="titulo-ao-vivo">A sua boca, sem o resto</h1>
       <div className="vitrine espelhada" data-acesa={ligada && temRosto}>
-        <Boca pontos={PARADA} mostrar="tudo" quadro={QUADRO} ref={bocaRef} />
+        <Boca pontos={PARADA} mostrar="tudo" quadro={QUADRO_DA_PESSOA} ref={bocaRef} />
       </div>
       <p>
         {ligada

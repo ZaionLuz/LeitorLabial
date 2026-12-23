@@ -19,12 +19,3 @@ export default function Boca({ pontos, mostrar = 'labios', quadro = '-0.38 -0.18
     </svg>
   )
 }
-
-/** Muda a boca já desenhada sem passar pelo React: acontece a cada quadro. */
-export function mover(svg: SVGSVGElement, pontos: readonly Ponto[]) {
-  svg.querySelector('.labios')?.setAttribute('d', tracar(pontos))
-  svg.querySelectorAll('circle').forEach((circulo, i) => {
-    circulo.setAttribute('cx', String(pontos[i][0]))
-    circulo.setAttribute('cy', String(pontos[i][1]))
-  })
-}

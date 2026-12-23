@@ -141,10 +141,13 @@ describe('sessão', () => {
 
   it('desfazer apaga a última e pede a palavra de novo, uma vez só', async () => {
     await filmar(5700)
+    expect(roteiro.ultima?.item).toEqual(AGUA)
+    expect(roteiro.ultima?.leituras).toBe(salvar.mock.calls[0][1])
     await roteiro.desfazer(agora)
     expect(apagar).toHaveBeenCalledExactlyOnceWith('um-nome')
     expect(roteiro.item).toEqual(AGUA)
     expect(roteiro.podeDesfazer).toBe(false)
+    expect(roteiro.ultima).toBeNull()
   })
 
   it('para o "nada", mostra a instrução no lugar da palavra', () => {

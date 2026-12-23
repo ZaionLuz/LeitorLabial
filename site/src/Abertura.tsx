@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ARTICULACOES, articular } from './boca/articulacao.ts'
-import Boca, { mover } from './boca/Boca.tsx'
+import Boca from './boca/Boca.tsx'
 import { FORMAS, pontosDaForma } from './boca/formas.ts'
+import { mover } from './boca/mover.ts'
 
 const ESPERA_MS = 700
 const PARADA = pontosDaForma(FORMAS.parada)
@@ -70,9 +71,11 @@ export default function Abertura({ aoVer, aoGravar }: Props) {
         <Boca pontos={quieta ? ABERTA : PARADA} mostrar="tudo" ref={bocaRef} />
       </div>
       <div className="faixa dita">
-        <p className="silabas" aria-label={pedido.palavra}>
+        <p className="silabas">
+          {/* inteira, para o leitor de tela não ler sílaba por sílaba */}
+          <span className="so-para-leitor">{pedido.palavra}</span>
           {silabas.map(({ texto }, i) => (
-            <span key={i} aria-hidden="true" data-dita={quieta || i < ditas}>
+            <span key={i} className="silaba" aria-hidden="true" data-dita={quieta || i < ditas}>
               {texto}
             </span>
           ))}
@@ -91,6 +94,7 @@ export default function Abertura({ aoVer, aoGravar }: Props) {
               </button>
             ))}
           </div>
+          <p className="dica">É um desenho para ilustrar, e não o movimento de uma pessoa.</p>
         </div>
       </div>
     </section>

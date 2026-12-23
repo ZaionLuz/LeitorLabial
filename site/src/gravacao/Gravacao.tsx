@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import type { Leitura } from '../camera/useCamera.ts'
 import { CONSENTIMENTO, montarGravacao } from './arquivo.ts'
 import * as banco from './banco.ts'
+import Rever from './Rever.tsx'
 import { Roteiro, sortearOrdem, textos } from './roteiro.ts'
 import { codigoDaPessoa, SESSOES, situacaoDaPessoa, TOTAL_DA_SESSAO, type Ficha } from './sessao.ts'
 
@@ -60,20 +61,29 @@ function Preparo({ numero, mudarNumero, aoComecar, aoLigar }: PropsDoPreparo) {
     if (pessoa) void reler(pessoa)
   }, [pessoa, reler])
 
+  // quem espera com a página aberta precisa ver o botão aparecer quando a hora chegar
+  const [agora, setAgora] = useState(Date.now)
+  useEffect(() => {
+    const olhar = () => setAgora(Date.now())
+    const relogio = setInterval(olhar, 15_000)
+    document.addEventListener('visibilitychange', olhar)
+    return () => {
+      clearInterval(relogio)
+      document.removeEventListener('visibilitychange', olhar)
+    }
+  }, [])
+
   const fichas = lidas?.pessoa === pessoa ? lidas.fichas : null
-  const situacao = fichas && situacaoDaPessoa(fichas, Date.now())
+  const situacao = fichas && situacaoDaPessoa(fichas, agora)
   const contar = (sessao: number) => fichas?.filter((f) => f.sessao === sessao).length ?? 0
 
   function comecar(evento: FormEvent) {
     evento.preventDefault()
-    if (!pessoa || !fichas) return
-    // de novo, com a hora do clique: os 30 minutos podem ter passado com a página aberta
-    const agora = situacaoDaPessoa(fichas, Date.now())
-    if (agora.tipo === 'esperar') setAviso(`Ainda faltam ${agora.minutos} min para a próxima sessão.`)
-    if (agora.tipo !== 'gravar') return
+    if (!pessoa) return
+    if (situacao?.tipo !== 'gravar') return
     void banco.pedirParaManter().catch(() => {}) // se o navegador recusar, a dica de exportar já avisa
-    const { sessao } = agora
-    const roteiro = new Roteiro(sortearOrdem(agora.faltam), {
+    const { sessao, faltam } = situacao
+    const roteiro = new Roteiro(sortearOrdem(faltam), {
       async salvar(item, leituras) {
         const quando = new Date()
         const entrada = await montarGravacao({ pessoa, sessao }, item, leituras, quando)
@@ -218,6 +228,7 @@ function Sessao(props: PropsDaSessao) {
   // o roteiro muda por dentro: isto só pede para mostrar de novo
   const [, mostrar] = useReducer((n: number) => n + 1, 0)
   const [erro, setErro] = useState<string | null>(null)
+  const [revendo, setRevendo] = useState(false)
 
   useEffect(() => {
     aoLerRef.current = (leitura) => {
@@ -257,6 +268,7 @@ function Sessao(props: PropsDaSessao) {
     if (pausada) {
       if (!cameraPronta) aoLigar()
       roteiro.continuar(performance.now())
+      setRevendo(false)
     } else roteiro.pausar(performance.now())
     mostrar()
   }
@@ -291,11 +303,13 @@ function Sessao(props: PropsDaSessao) {
           <p className="restam">
             <b>{roteiro.restam}</b> {roteiro.restam === 1 ? 'gravação' : 'gravações'} para terminar
           </p>
-          <ol className="passos">
-            <li>Olhe para a câmera, com a boca fechada e parada.</li>
-            <li>Quando a faixa ficar amarela, articule a palavra uma vez, sem som.</li>
-            <li>Fique com a boca parada até a barra terminar.</li>
-          </ol>
+          {!revendo && (
+            <ol className="passos">
+              <li>Olhe para a câmera, com a boca fechada e parada.</li>
+              <li>Quando a faixa ficar amarela, articule a palavra uma vez, sem som.</li>
+              <li>Fique com a boca parada até a barra terminar.</li>
+            </ol>
+          )}
         </>
       )}
       {(erro || (pausada && roteiro.mensagem)) && (
@@ -313,7 +327,20 @@ function Sessao(props: PropsDaSessao) {
           type="button"
           aria-disabled={!roteiro.podeDesfazer}
           onClick={() => {
+            if (!roteiro.podeDesfazer) return
+            setRevendo(true)
+            roteiro.pausar(performance.now())
+            mostrar()
+          }}
+        >
+          Ver a última
+        </button>
+        <button
+          type="button"
+          aria-disabled={!roteiro.podeDesfazer}
+          onClick={() => {
             setErro(null)
+            setRevendo(false)
             roteiro
               .desfazer(performance.now())
               .catch((falha) => setErro(`Não foi possível apagar. ${explicar(falha)}`))
@@ -326,7 +353,8 @@ function Sessao(props: PropsDaSessao) {
           {acabou ? 'Voltar' : 'Encerrar'}
         </button>
       </div>
-      {!acabou && <p className="dica">O que já foi gravado fica guardado. Dá para continuar outro dia.</p>}
+      {revendo && roteiro.ultima && <Rever key={roteiro.restam} {...roteiro.ultima} />}
+      {!acabou && !revendo && <p className="dica">O que já foi gravado fica guardado. Dá para continuar outro dia.</p>}
     </section>
   )
 }

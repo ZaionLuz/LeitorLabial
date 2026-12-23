@@ -98,7 +98,7 @@ export class Roteiro {
   #leituras: Leitura[] = []
   #ultimoQuadro = -Infinity
   /** A última salva, enquanto der para desfazer. */
-  #ultima: { nome: string; item: Item } | null = null
+  #ultima: { nome: string; item: Item; leituras: Leitura[] } | null = null
   /** Uma pausa pedida enquanto o arquivo é escrito. */
   #pausarDepois = false
 
@@ -118,6 +118,11 @@ export class Roteiro {
 
   get podeDesfazer() {
     return this.#ultima !== null && this.fase !== 'gravando' && this.fase !== 'salvando'
+  }
+
+  /** A última gravação salva, para a pessoa rever. */
+  get ultima(): { item: Item; leituras: readonly Leitura[] } | null {
+    return this.#ultima
   }
 
   /** 3, 2 ou 1. */
@@ -178,7 +183,7 @@ export class Roteiro {
     this.#guardar.salvar(item, leituras).then(
       (nome) => {
         this.#fila.shift()
-        this.#ultima = { nome, item }
+        this.#ultima = { nome, item, leituras }
         this.#ir(this.#pausarDepois && this.#fila.length ? 'pausada' : 'salva', agora)
         this.#pausarDepois = false
       },

@@ -10,6 +10,7 @@ if (!existsSync(modelo)) {
   console.error('Falta o modelo do rosto. Na pasta do projeto, rode: python -m leitorlabial.baixar_modelo')
   process.exit(1)
 }
+rmSync(caminho('../public/modelo'), { recursive: true, force: true })
 cpSync(modelo, caminho('../public/modelo/face_landmarker.task'))
 
 const wasm = caminho('../public/wasm')
