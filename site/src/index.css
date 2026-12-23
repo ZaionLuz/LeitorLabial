@@ -325,9 +325,30 @@ noscript {
     gap: 0.75rem;
   }
 
+  /* os botões aparecem sem rolar a página; o texto vai para depois da palavra */
   .convite {
+    display: contents;
+  }
+
+  .convite > * {
+    margin-inline: var(--lado);
+  }
+
+  .convite > .botoes {
     order: 1;
-    padding-block: 0.75rem 2rem;
+  }
+
+  .abertura > .faixa {
+    order: 2;
+  }
+
+  .convite > p {
+    order: 3;
+    max-width: 26rem;
+  }
+
+  .convite > p:last-child {
+    margin-bottom: 2rem;
   }
 }
 
@@ -779,10 +800,21 @@ input[type='number'] {
 
 /* no celular, o vídeo e o que fazer cabem juntos */
 @media (max-width: 40rem) {
-  /* a faixa da palavra não pode cobrir o rosto */
-  .camera:has(.pedido) {
+  /* com a imagem em pé, nem os botões nem a faixa da palavra podem cobrir o rosto */
+  .camera:is([data-fase='pronta'], :has(.pedido)) {
     aspect-ratio: 1;
     max-height: none;
+  }
+
+  /* um aviso longo vai para o alto, na testa: embaixo ele cobriria a boca */
+  .camera[data-fase='pronta']:not(:has(.pedido)) .situacao[data-aviso='true'] {
+    position: absolute;
+    inset: 0.75rem 0.75rem auto;
+    max-width: none;
+  }
+
+  .camera[data-fase='pronta']:has(.situacao[data-aviso='true']) {
+    justify-content: flex-end;
   }
 
   .camera[data-fase='pronta'] :is(.situacao, button) {
