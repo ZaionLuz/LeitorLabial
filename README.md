@@ -22,7 +22,7 @@ Ele vai trabalhar com um **conjunto fechado** de palavras e frases. Não é um l
 | 4. Ao vivo | Reconhecer, mostrar o texto e falar | no site, experimental |
 | 5. Versão do TCC | 20 frases, calibração e teste com outras pessoas | não começou |
 
-**O site lê cinco palavras de forma experimental:** a pessoa ensina cada uma 5 vezes, e o navegador compara o movimento novo com esses exemplos (DTW sobre os pontos dos lábios). A leitura só abre se ele acertar pelo menos 60% deles, deixando um de fora por vez. Ele foi testado só com um rosto desenhado: **não há nenhum resultado de acurácia com pessoas**, e a etapa 3 continua por fazer.
+**O site lê cinco palavras de forma experimental:** a pessoa ensina cada uma 5 vezes, e o navegador compara o movimento novo com esses exemplos (DTW sobre os pontos dos lábios). A leitura só abre se ele acertar pelo menos 60% deles, deixando um de fora por vez. Funcionou no uso de uma pessoa, a que o desenvolveu; **o acerto ainda não foi medido** em outra sessão nem com outras pessoas, e a etapa 3 continua por fazer.
 
 ## As duas partes
 

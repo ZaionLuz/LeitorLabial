@@ -347,7 +347,7 @@ noscript {
     max-width: 26rem;
   }
 
-  /* "ainda não reconhece palavras" fica junto dos botões: é o que a pessoa precisa saber antes */
+  /* o aviso de que é experimental fica junto dos botões: é o que a pessoa precisa saber antes */
   .convite > .dica {
     order: 1;
     margin-bottom: 0.5rem;

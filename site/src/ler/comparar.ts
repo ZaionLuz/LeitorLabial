@@ -119,7 +119,7 @@ export function ordenar(sequencia: Sequencia, exemplos: readonly Exemplo[]): Opc
     .sort((a, b) => a.distancia - b.distancia)
 }
 
-// Limites escolhidos à mão, ainda sem teste com pessoas.
+// Limites escolhidos à mão, ainda sem medição com várias pessoas.
 const EMPATE = 1.08
 const FOLGA_DA_DISTANCIA = 1.25
 

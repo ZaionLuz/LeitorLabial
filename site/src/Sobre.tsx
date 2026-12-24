@@ -54,7 +54,7 @@ export default function Sobre() {
           <h3>Saber quanto ele acerta</h3>
           <p>
             O site aprende cinco palavras com os seus exemplos e só abre a leitura se acertar pelo menos 60%
-            neles. Ainda falta o teste de verdade: com pessoas, e em outra sessão.
+            neles. Já funcionou no uso de uma pessoa; ainda falta medir com mais gente, e em outra sessão.
           </p>
         </div>
         <div>

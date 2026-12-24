@@ -113,7 +113,7 @@ export default function Ler(props: Props) {
         Primeiro você ensina: diz sem som cada uma das cinco palavras, e alguns movimentos que não são
         palavras, {REPETICOES} vezes. Leva uns 3 minutos. Depois o site tenta reconhecer o que você articula.
       </p>}
-      <p className="dica">Experimental: ainda não foi testado com pessoas, e pode errar.</p>
+      <p className="dica">Experimental: testado com uma pessoa só, e pode errar.</p>
 
       {resposta && (
         <div role="status" className="resultado">

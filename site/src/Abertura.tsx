@@ -67,7 +67,7 @@ export default function Abertura({ aoVer, aoLer, aoGravar }: Props) {
           </button>
         </div>
         <p className="dica">
-          Experimental: ainda sem teste com pessoas. A câmera só liga quando você escolhe, e a imagem não sai
+          Experimental: testado com uma pessoa só. A câmera só liga quando você escolhe, e a imagem não sai
           do seu aparelho.
         </p>
       </div>
